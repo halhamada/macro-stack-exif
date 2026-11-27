@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Stack EXIF</title>
+<meta name="description" content="Macro Stack EXIF — focus-stacking shot info for macro photographers. Free for Mac and Windows.">
+<meta property="og:title" content="Macro Stack EXIF">
+<meta property="og:description" content="Focus-stacking shot info, inside your image. Free for Mac and Windows.">
+<meta property="og:image" content="https://halhamada.github.io/macro-stack-exif/img/hero.jpg">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #0b0d11; --bg2: #13171e; --card: #181d25; --line: rgba(255,255,255,.09);
+    --text: #eef1f5; --dim: #a3abb8; --gold: #f2b53a; --teal: #3fc8d8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 17px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Segoe UI", Tahoma, sans-serif; }
+  a { color: var(--teal); }
+  img, video { max-width: 100%; display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* language switch: only the active language's text is shown */
+  html[data-lang="ar"] [lang="en"]:not(html), html[data-lang="en"] [lang="ar"]:not(html) { display: none !important; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(11,13,17,.82); backdrop-filter: blur(14px);
+               border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+  header.top img { width: 36px; height: 36px; border-radius: 9px; }
+  header.top b { font-size: 18px; }
+  header.top nav { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; }
+  .langbtn { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 99px;
+             padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+
+  .hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; overflow: hidden; }
+  .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero::after { content: ""; position: absolute; inset: 0;
+                 background: linear-gradient(180deg, rgba(11,13,17,.25) 0%, rgba(11,13,17,.55) 55%, var(--bg) 100%); }
+  .hero .wrap { position: relative; z-index: 1; padding-bottom: 56px; }
+  .hero .icon { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 18px 40px rgba(0,0,0,.5); margin-bottom: 18px; }
+  h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1.05; margin: 0 0 12px; letter-spacing: -.5px; }
+  .lead { font-size: clamp(18px, 2.6vw, 22px); color: #dfe4ea; max-width: 640px; margin: 0 0 26px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 14px;
+         font-weight: 700; text-decoration: none; font-size: 17px; }
+  .btn.primary { background: var(--gold); color: #1b1406; }
+  .btn.secondary { background: rgba(255,255,255,.1); color: var(--text); border: 1px solid rgba(255,255,255,.18); }
+  .btn svg { width: 22px; height: 22px; }
+  .small { font-size: 14px; color: var(--dim); margin-top: 14px; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 10px; }
+  .sub { color: var(--dim); margin: 0 0 34px; max-width: 680px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .feat .ic { font-size: 26px; margin-bottom: 8px; }
+  .feat h3 { margin: 0 0 6px; font-size: 18px; }
+  .feat p { margin: 0; color: var(--dim); font-size: 15.5px; }
+
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .shot { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .shot img { width: 100%; }
+  .shot figcaption { padding: 12px 16px; color: var(--dim); font-size: 15px; }
+  .shot.wide { grid-column: 1 / -1; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cards img { border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+
+  .video { display: flex; justify-content: center; }
+  .video video { width: min(380px, 100%); border-radius: 22px; border: 1px solid var(--line); background: #000; }
+
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .os { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .os h3 { margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+  .os ol { margin: 0; padding-inline-start: 22px; color: #d5dbe3; }
+  .os li { margin-bottom: 8px; }
+  .os .btn { margin-top: 10px; font-size: 15px; padding: 11px 16px; }
+  kbd, code { background: rgba(255,255,255,.08); border-radius: 6px; padding: 1px 6px; font-size: .92em; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 60px; color: var(--dim); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
+
+  @media (max-width: 760px) {
+    .shots, .steps { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .hero { min-height: 86vh; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <img src="img/icon.png" alt="">
+    <b>Macro Stack EXIF</b>
+    <nav>
+      <button class="langbtn" data-set="ar">العربية</button>
+      <button class="langbtn" data-set="en">English</button>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <img src="img/hero.jpg" alt="">
+  <div class="wrap">
+    <img class="icon" src="img/icon.png" alt="Macro Stack EXIF">
+    <h1><span lang="ar">معلومات التكديس، داخل صورتك</span><span lang="en">Your stack, fully documented</span></h1>
+    <p class="lead">
+      <span lang="ar">برنامج مجاني لمصوري الماكرو: يحفظ عدد اللقطات والخطوة والعدسة والإضاءة وسكة التكديس داخل الصورة المدموجة، لأن عدسات الميكروسكوب اليدوية لا تسجّل شيئاً.</span>
+      <span lang="en">A free app for macro photographers. It saves frames, step, lens, lighting and focusing rail inside your merged image, because manual microscope lenses record nothing.</span>
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/halhamada/macro-stack-exif/releases/latest/download/MacroStackEXIF-mac.dmg">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1.1-2.8-4.2zM13.9 5.2c.7-.8 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
+        <span lang="ar">تنزيل للماك</span><span lang="en">Download for Mac</span>
+      </a>
+      <a class="btn secondary" href="https://github.com/halhamada/macro-stack-exif/releases/latest/download/MacroStackEXIF-Windows-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.4 4.5v7H3v-6zm0 13 7.4 1v-7H3v6zm8.3 1.1L21 21v-8.5h-9.7v7.1zm0-15.2v7.1H21V3l-9.7 1.4z"/></svg>
+        <span lang="ar">تنزيل لويندوز</span><span lang="en">Download for Windows</span>
+      </a>
+    </div>
+    <p class="small">
+      <span lang="ar">مجاني · macOS 13 أو أحدث (Apple وIntel) · Windows 10 و11 · <a href="#install">طريقة التثبيت</a></span>
+      <span lang="en">Free · macOS 13 or later (Apple silicon &amp; Intel) · Windows 10 &amp; 11 · <a href="#install">How to install</a></span>
+    </p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2><span lang="ar">ماذا يفعل البرنامج؟</span><span lang="en">What it does</span></h2>
+    <p class="sub"><span lang="ar">كل ما تحتاجه لتوثيق صورة مكدّسة، في نافذة واحدة.</span><span lang="en">Everything you need to document a focus stack, in one window.</span></p>
+    <div class="grid">
+      <div class="feat"><div class="ic">🖱️</div>
+        <h3><span lang="ar">من الزر الأيمن مباشرة</span><span lang="en">Right from the right-click menu</span></h3>
+        <p><span lang="ar">اضغط بالزر الأيمن على الصورة في Finder أو مستكشف الملفات، فيفتح البرنامج.</span><span lang="en">Right-click the image in Finder or File Explorer and the app opens.</span></p></div>
+      <div class="feat"><div class="ic">🔭</div>
+        <h3><span lang="ar">معداتك محفوظة</span><span lang="en">Your equipment, saved</span></h3>
+        <p><span lang="ar">العدسات (مع NA وعدسة الأنبوب)، والإضاءة، وسكك التكديس مثل WeMacro وStackShot، وبرامج الدمج. وإعدادات كاملة بضغطة.</span><span lang="en">Lenses (with NA and tube lens), lighting, rails like WeMacro and StackShot, stacking software, and whole setups in one click.</span></p></div>
+      <div class="feat"><div class="ic">🗂️</div>
+        <h3><span lang="ar">عدّ اللقطات تلقائياً</span><span lang="en">Frames counted for you</span></h3>
+        <p><span lang="ar">اسحب مجلد اللقطات قبل حذفه، فيُكتب عددها وتاريخ التصوير ومدته.</span><span lang="en">Drop the frames folder before deleting it: count, date and shooting time are filled in.</span></p></div>
+      <div class="feat"><div class="ic">💾</div>
+        <h3><span lang="ar">داخل الصورة نفسها</span><span lang="en">Inside the image itself</span></h3>
+        <p><span lang="ar">يُكتب كل شيء في EXIF/XMP دون إعادة ضغط الصورة، ويظهر في Lightroom وFinder وويندوز.</span><span lang="en">Written to EXIF/XMP without re-compressing, readable in Lightroom, Finder and Windows.</span></p></div>
+      <div class="feat"><div class="ic">🐞</div>
+        <h3><span lang="ar">الكائن والمكان والحقوق</span><span lang="en">Species, place &amp; copyright</span></h3>
+        <p><span lang="ar">الاسم العلمي والموقع وإحداثيات GPS والكلمات المفتاحية، واسمك وحقوقك في كل صورة.</span><span lang="en">Scientific name, location, GPS and keywords, plus your name and copyright in every image.</span></p></div>
+      <div class="feat"><div class="ic">📸</div>
+        <h3><span lang="ar">جاهزة لإنستقرام</span><span lang="en">Ready for Instagram</span></h3>
+        <p><span lang="ar">بطاقات احترافية بثمانية قوالب، أو منشور من ثلاث صور مع تفصيل مكبّر.</span><span lang="en">Professional cards in eight designs, or a three-slide carousel with a magnified detail.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span lang="ar">شاهد البرنامج</span><span lang="en">See it in action</span></h2>
+    <p class="sub"><span lang="ar">دقيقة واحدة تعرض البرنامج كاملاً.</span><span lang="en">A one-minute tour of the whole app.</span></p>
+    <div class="video">
+      <video controls playsinline preload="metadata" poster="img/hero.jpg" data-src-ar="media/promo-ar.mp4" data-src-en="media/promo-en.mp4" src="media/promo-ar.mp4"></video>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span lang="ar">لقطات من البرنامج</span><span lang="en">Screenshots</span></h2>
+    <p class="sub"><span lang="ar">الواجهة بالعربية أو الإنجليزية، بضغطة.</span><span lang="en">The interface in Arabic or English, one click to switch.</span></p>
+    <div class="shots">
+      <figure class="shot" style="margin:0"><img data-src-ar="img/form-ar.jpg" data-src-en="img/form-en.jpg" src="img/form-ar.jpg" alt="">
+        <figcaption><span lang="ar">المعدات والتكديس والكائن والمكان</span><span lang="en">Equipment, stacking, subject and place</span></figcaption></figure>
+      <figure class="shot" style="margin:0"><img data-src-ar="img/log-ar.jpg" data-src-en="img/log-en.jpg" src="img/log-ar.jpg" alt="">
+        <figcaption><span lang="ar">سجلّ لكل صورة، مع البحث والتصدير إلى Excel</span><span lang="en">A log of every image, with search and Excel export</span></figcaption></figure>
+      <figure class="shot wide" style="margin:0"><img data-src-ar="img/instagram-ar.jpg" data-src-en="img/instagram-en.jpg" src="img/instagram-ar.jpg" alt="">
+        <figcaption><span lang="ar">نافذة إنستقرام: القوالب والمنشور المتعدد والتفصيل المكبّر</span><span lang="en">The Instagram window: templates, carousel and magnified detail</span></figcaption></figure>
+    </div>
+    <div class="cards" style="margin-top:18px">
+      <img data-src-ar="img/card-noir-ar.jpg" data-src-en="img/card-noir-en.jpg" src="img/card-noir-ar.jpg" alt="">
+      <img data-src-ar="img/card-gallery-ar.jpg" data-src-en="img/card-gallery-en.jpg" src="img/card-gallery-ar.jpg" alt="">
+      <img data-src-ar="img/card-technical-ar.jpg" data-src-en="img/card-technical-en.jpg" src="img/card-technical-ar.jpg" alt="">
+      <img data-src-ar="img/card-cinematic-ar.jpg" data-src-en="img/card-cinematic-en.jpg" src="img/card-cinematic-ar.jpg" alt="">
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2><span lang="ar">طريقة التثبيت</span><span lang="en">How to install</span></h2>
+    <p class="sub">
+      <span lang="ar">البرنامج غير موقّع بشهادة مطوّر مدفوعة، لذلك يطلب النظام تأكيداً مرة واحدة عند أول تشغيل.</span>
+      <span lang="en">The app isn't signed with a paid developer certificate, so your system asks you to confirm once, on first launch.</span>
+    </p>
+    <div class="steps">
+      <div class="os">
+        <h3>🍏 <span lang="ar">ماك</span><span lang="en">Mac</span></h3>
+        <ol lang="ar">
+          <li>افتح ملف <code>MacroStackEXIF-mac.dmg</code> واسحب البرنامج إلى مجلد <b>Applications</b>.</li>
+          <li>افتح البرنامج. إذا ظهرت رسالة أنه لا يمكن التحقق منه، اضغط <b>Done</b>.</li>
+          <li>افتح <b>System Settings ← Privacy &amp; Security</b>، واضغط <b>Open Anyway</b> بجانب Macro Stack EXIF.<br>(في macOS 13 و14: زر أيمن على البرنامج ← <b>Open</b>.)</li>
+          <li>بعدها: زر أيمن على أي صورة ← <b>Quick Actions</b> ← <b>Macro Stack EXIF</b>.</li>
+        </ol>
+        <ol lang="en">
+          <li>Open <code>MacroStackEXIF-mac.dmg</code> and drag the app onto <b>Applications</b>.</li>
+          <li>Open the app. If macOS says it can't be verified, click <b>Done</b>.</li>
+          <li>Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> next to Macro Stack EXIF.<br>(On macOS 13–14: right-click the app → <b>Open</b>.)</li>
+          <li>Then right-click any image → <b>Quick Actions</b> → <b>Macro Stack EXIF</b>.</li>
+        </ol>
+        <a class="btn primary" href="https://github.com/halhamada/macro-stack-exif/releases/latest/download/MacroStackEXIF-mac.dmg"><span lang="ar">تنزيل للماك (DMG)</span><span lang="en">Download for Mac (DMG)</span></a>
+      </div>
+      <div class="os">
+        <h3>⊞ <span lang="ar">ويندوز</span><span lang="en">Windows</span></h3>
+        <ol lang="ar">
+          <li>شغّل <code>MacroStackEXIF-Windows-Setup.exe</code>. لا يحتاج صلاحيات المدير.</li>
+          <li>إذا ظهرت رسالة <b>Windows protected your PC</b> فاضغط <b>More info ← Run anyway</b>.</li>
+          <li>اترك خيار إضافة البرنامج إلى قائمة الزر الأيمن مفعّلاً.</li>
+          <li>بعدها: زر أيمن على صورة ← <b>Macro Stack EXIF</b> (في ويندوز 11 تحت <b>Show more options</b>).</li>
+        </ol>
+        <ol lang="en">
+          <li>Run <code>MacroStackEXIF-Windows-Setup.exe</code>. No administrator rights needed.</li>
+          <li>If you see <b>Windows protected your PC</b>, click <b>More info → Run anyway</b>.</li>
+          <li>Keep the option to add the app to the right-click menu.</li>
+          <li>Then right-click an image → <b>Macro Stack EXIF</b> (on Windows 11 under <b>Show more options</b>).</li>
+        </ol>
+        <a class="btn secondary" href="https://github.com/halhamada/macro-stack-exif/releases/latest/download/MacroStackEXIF-Windows-Setup.exe"><span lang="ar">تنزيل المثبّت</span><span lang="en">Download installer</span></a>
+        <a class="btn secondary" href="https://github.com/halhamada/macro-stack-exif/releases/latest/download/MacroStackEXIF-Windows-portable.zip"><span lang="ar">نسخة محمولة (ZIP)</span><span lang="en">Portable (ZIP)</span></a>
+      </div>
+    </div>
+    <p class="small"><span lang="ar">كل الإصدارات وملاحظاتها في <a href="https://github.com/halhamada/macro-stack-exif/releases">صفحة الإصدارات</a>.</span><span lang="en">All versions and release notes are on the <a href="https://github.com/halhamada/macro-stack-exif/releases">releases page</a>.</span></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><span lang="ar">جميع الحقوق محفوظة © 2026 Hasan Jasem Alhamada</span><span lang="en">© 2026 Hasan Jasem Alhamada. All rights reserved.</span></span>
+    <span><span lang="ar">ملاحظاتك تهمّني: </span><span lang="en">Feedback: </span><a href="mailto:hsn4560@hotmail.com">hsn4560@hotmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+  // language: saved choice, else the browser language; swaps text, direction, images and video
+  function setLang(l) {
+    const h = document.documentElement;
+    h.dataset.lang = l; h.lang = l; h.dir = l === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-src-" + l + "]").forEach(el => {
+      const src = el.getAttribute("data-src-" + l);
+      if (el.getAttribute("src") !== src) el.setAttribute("src", src);
+    });
+    try { localStorage.setItem("lang", l); } catch (e) {}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  setLang(saved || ((navigator.language || "").startsWith("ar") ? "ar" : "en"));
+  document.querySelectorAll(".langbtn").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+</script>
+</body>
+</html>
